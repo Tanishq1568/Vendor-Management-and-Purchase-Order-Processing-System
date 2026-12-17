@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { login } from '../../services/authService';
 import './auth.css';
 
-const Login = ({ onForgotPassword, onCreateAccount, onLoginSuccess }) => {
+const Login = ({
+  onForgotPassword,
+  onCreateAccount,
+  onBackToPortal,
+  onLoginSuccess,
+}) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +41,10 @@ const Login = ({ onForgotPassword, onCreateAccount, onLoginSuccess }) => {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-header">
-          <p className="auth-brand">Vendor Management</p>
+          <div className="auth-logo-badge" aria-label="VMS Logo">
+            VMS
+          </div>
+          <p className="auth-brand">Vendor Management System</p>
           <h1 className="auth-title">Sign in</h1>
           <p className="auth-subtitle">Enter your credentials to access your account.</p>
         </div>
@@ -106,16 +114,31 @@ const Login = ({ onForgotPassword, onCreateAccount, onLoginSuccess }) => {
           </button>
         </form>
 
-        {onCreateAccount && (
+        {(onCreateAccount || onBackToPortal) && (
           <div className="auth-footer">
-            Don&apos;t have an account?{' '}
-            <button
-              type="button"
-              className="auth-link-btn"
-              onClick={onCreateAccount}
-            >
-              Create account
-            </button>
+            {onCreateAccount && (
+              <div>
+                Don&apos;t have an account?{' '}
+                <button
+                  type="button"
+                  className="auth-link-btn"
+                  onClick={onCreateAccount}
+                >
+                  Create account
+                </button>
+              </div>
+            )}
+            {onBackToPortal && (
+              <div>
+                <button
+                  type="button"
+                  className="auth-link-btn"
+                  onClick={onBackToPortal}
+                >
+                  Back to Portal
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
