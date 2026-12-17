@@ -92,7 +92,7 @@ const Users = ({ currentUser, onLogout }) => {
       <div className="admin-container">
         <header className="admin-topbar">
           <div>
-            <p className="admin-brand">Vendor Management</p>
+            <p className="admin-brand">VMS · Vendor Management System</p>
             <h1 className="admin-heading">User Management</h1>
           </div>
           <div className="admin-user-bar">

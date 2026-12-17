@@ -75,7 +75,10 @@ const ForgotPassword = ({ onBackToLogin }) => {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-header">
-          <p className="auth-brand">Vendor Management</p>
+          <div className="auth-logo-badge" aria-label="VMS Logo">
+            VMS
+          </div>
+          <p className="auth-brand">Vendor Management System</p>
           <h1 className="auth-title">
             {step === 'request' ? 'Forgot password' : 'Reset password'}
           </h1>
@@ -164,41 +167,43 @@ const ForgotPassword = ({ onBackToLogin }) => {
         )}
 
         <div className="auth-footer">
-          {step === 'request' ? (
-            <button
-              type="button"
-              className="auth-link-btn"
-              onClick={() => {
-                setStatus(null);
-                setStep('reset');
-              }}
-            >
-              Already have a reset token?
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="auth-link-btn"
-              onClick={() => {
-                setStatus(null);
-                setStep('request');
-              }}
-            >
-              Request a new token
-            </button>
-          )}
-          {onBackToLogin && (
-            <>
-              {' · '}
+          <div>
+            {step === 'request' ? (
               <button
                 type="button"
                 className="auth-link-btn"
-                onClick={onBackToLogin}
+                onClick={() => {
+                  setStatus(null);
+                  setStep('reset');
+                }}
               >
-                Back to Sign In
+                Already have a reset token?
               </button>
-            </>
-          )}
+            ) : (
+              <button
+                type="button"
+                className="auth-link-btn"
+                onClick={() => {
+                  setStatus(null);
+                  setStep('request');
+                }}
+              >
+                Request a new token
+              </button>
+            )}
+            {onBackToLogin && (
+              <>
+                {' · '}
+                <button
+                  type="button"
+                  className="auth-link-btn"
+                  onClick={onBackToLogin}
+                >
+                  Back to Sign In
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

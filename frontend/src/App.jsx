@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Landing from './pages/landing/Landing';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
@@ -7,7 +8,7 @@ import { getMe } from './services/authService';
 import './pages/auth/auth.css';
 
 const App = () => {
-  const [page, setPage] = useState('login');
+  const [page, setPage] = useState('landing');
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(() =>
     Boolean(localStorage.getItem('token'))
@@ -34,7 +35,7 @@ const App = () => {
   const handleLogout = () => {
     localStorage.removeItem('token');
     setUser(null);
-    setPage('login');
+    setPage('landing');
   };
 
   if (checkingSession) {
@@ -42,7 +43,10 @@ const App = () => {
       <div className="auth-page">
         <div className="auth-card">
           <div className="auth-header">
-            <p className="auth-brand">Vendor Management</p>
+            <div className="auth-logo-badge" aria-label="VMS Logo">
+              VMS
+            </div>
+            <p className="auth-brand">Vendor Management System</p>
             <p className="auth-subtitle">Checking session...</p>
           </div>
         </div>
@@ -59,7 +63,10 @@ const App = () => {
       <div className="auth-page">
         <div className="auth-card">
           <div className="auth-header">
-            <p className="auth-brand">Vendor Management</p>
+            <div className="auth-logo-badge" aria-label="VMS Logo">
+              VMS
+            </div>
+            <p className="auth-brand">Vendor Management System</p>
             <h1 className="auth-title">Welcome, {user.name}</h1>
             <p className="auth-subtitle">You are signed in and connected to Neon DB.</p>
           </div>
@@ -81,6 +88,10 @@ const App = () => {
     );
   }
 
+  if (page === 'landing') {
+    return <Landing onLoginClick={() => setPage('login')} />;
+  }
+
   if (page === 'register') {
     return (
       <Register
@@ -98,6 +109,7 @@ const App = () => {
     <Login
       onForgotPassword={() => setPage('forgot-password')}
       onCreateAccount={() => setPage('register')}
+      onBackToPortal={() => setPage('landing')}
       onLoginSuccess={(loggedInUser) => setUser(loggedInUser)}
     />
   );

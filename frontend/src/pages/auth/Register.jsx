@@ -75,7 +75,10 @@ const Register = ({ onBackToLogin, onRegisterSuccess }) => {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-header">
-          <p className="auth-brand">Vendor Management</p>
+          <div className="auth-logo-badge" aria-label="VMS Logo">
+            VMS
+          </div>
+          <p className="auth-brand">Vendor Management System</p>
           <h1 className="auth-title">Create account</h1>
           <p className="auth-subtitle">
             Register a new account to sign in and get started.
