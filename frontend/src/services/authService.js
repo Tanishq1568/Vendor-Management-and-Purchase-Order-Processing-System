@@ -25,3 +25,15 @@ export const resetPassword = (payload) =>
   });
 
 export const getMe = () => apiRequest('/auth/me');
+
+export const updateProfile = (payload) =>
+  apiRequest('/auth/profile', {
+    method: 'PUT',
+    body: payload,
+  });
+
+export const changePassword = (payload) =>
+  apiRequest('/auth/change-password', {
+    method: 'PUT',
+    body: payload,
+  });

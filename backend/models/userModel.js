@@ -50,6 +50,29 @@ export const findUserById = async (id) => {
   return rows[0] || null;
 };
 
+export const findUserWithPasswordById = async (id) => {
+  const { rows } = await query(
+    `SELECT id, name, email, password_hash, role, created_at
+     FROM users
+     WHERE id = $1
+     LIMIT 1`,
+    [id]
+  );
+  return rows[0] || null;
+};
+
+export const updateUserProfile = async (id, name) => {
+  const { rows } = await query(
+    `UPDATE users
+     SET name = $1,
+         updated_at = NOW()
+     WHERE id = $2
+     RETURNING id, name, email, role, created_at`,
+    [name, id]
+  );
+  return rows[0] || null;
+};
+
 export const sanitizeUser = ({ id, name, email, role, created_at: createdAt }) => ({
   id,
   name,
@@ -75,6 +98,11 @@ export const createUser = async ({ name, email, passwordHash, role = 'employee' 
     [name, email, passwordHash, role]
   );
   return rows[0];
+};
+
+export const deleteUserById = async (id) => {
+  const { rowCount } = await query('DELETE FROM users WHERE id = $1', [id]);
+  return rowCount > 0;
 };
 
 export const saveResetToken = async (userId, tokenHash, expiresAt) => {
