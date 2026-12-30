@@ -1,3 +1,4 @@
+import ThemeToggle from '../../components/common/ThemeToggle';
 import './Landing.css';
 
 const FEATURES = [
@@ -64,9 +65,12 @@ const Landing = ({ onLoginClick }) => (
           <p className="landing-brand-name">VENDOR MANAGEMENT SYSTEM</p>
         </div>
 
-        <button type="button" className="landing-nav-btn" onClick={onLoginClick}>
-          Login
-        </button>
+        <div className="landing-nav-actions">
+          <ThemeToggle />
+          <button type="button" className="landing-nav-btn" onClick={onLoginClick}>
+            Login
+          </button>
+        </div>
       </div>
     </header>
 

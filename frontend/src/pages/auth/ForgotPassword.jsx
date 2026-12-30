@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { forgotPassword, resetPassword } from '../../services/authService';
+import { useTheme } from '../../hooks/useTheme';
 import forgotPasswordIllustration from '../../assets/images/forgot-password-illustration.jpg';
+import forgotPasswordIllustrationDark from '../../assets/images/forgot-password-illustration-dark.jpg';
+import ThemeToggle from '../../components/common/ThemeToggle';
 import PasswordToggleButton from './PasswordToggleButton';
 import './auth.css';
 
 const ForgotPassword = ({ onBackToLogin }) => {
+  const { isDark } = useTheme();
   const [step, setStep] = useState('request');
   const [email, setEmail] = useState('');
   const [token, setToken] = useState('');
@@ -75,6 +79,9 @@ const ForgotPassword = ({ onBackToLogin }) => {
 
   return (
     <div className="auth-split-page">
+      <div className="auth-theme-corner">
+        <ThemeToggle />
+      </div>
       <div className="auth-split-wrap">
         <div className="auth-split-card">
           <div className="auth-split-form-panel">
@@ -268,7 +275,11 @@ const ForgotPassword = ({ onBackToLogin }) => {
           <div className="auth-split-visual">
             <div className="auth-split-image-frame">
               <img
-                src={forgotPasswordIllustration}
+                src={
+                  isDark
+                    ? forgotPasswordIllustrationDark
+                    : forgotPasswordIllustration
+                }
                 alt="Reset your Vendor Management System password"
                 className="auth-split-image"
               />

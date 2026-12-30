@@ -1,3 +1,29 @@
+:root {
+  --vms-bg-body: #fffafa;
+  --vms-text-body: #2b1419;
+  --vms-toggle-bg: rgba(255, 255, 255, 0.92);
+  --vms-toggle-border: #fecdd3;
+  --vms-toggle-color: #881337;
+  --vms-toggle-hover-bg: #fff1f2;
+  --vms-toggle-hover-border: #fb7185;
+  --vms-toggle-hover-color: #e11d48;
+  --vms-toggle-shadow: 0 4px 12px rgba(190, 18, 60, 0.08);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --vms-bg-body: #18080d;
+  --vms-text-body: #fdf3f5;
+  --vms-toggle-bg: rgba(37, 13, 20, 0.94);
+  --vms-toggle-border: rgba(244, 119, 121, 0.3);
+  --vms-toggle-color: #f47779;
+  --vms-toggle-hover-bg: #36141e;
+  --vms-toggle-hover-border: #f47779;
+  --vms-toggle-hover-color: #f99a9c;
+  --vms-toggle-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -7,14 +33,48 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #2b1419;
-  background-color: #fffafa;
+  color: var(--vms-text-body);
+  background-color: var(--vms-bg-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button,
 input,
 select {
   font-family: inherit;
+}
+
+[data-theme='dark'] select option {
+  background-color: #250d14;
+  color: #fdf3f5;
+}
+
+.theme-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--vms-toggle-border);
+  background: var(--vms-toggle-bg);
+  color: var(--vms-toggle-color);
+  box-shadow: var(--vms-toggle-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.theme-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--vms-toggle-hover-bg);
+  border-color: var(--vms-toggle-hover-border);
+  color: var(--vms-toggle-hover-color);
+  transform: translateY(-1px);
 }

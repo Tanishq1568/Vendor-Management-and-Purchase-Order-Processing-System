@@ -1,17 +1,25 @@
 import { useState } from 'react';
 import { login } from '../../services/authService';
+import { useTheme } from '../../hooks/useTheme';
 import loginIllustration from '../../assets/images/login-illustration.jpg';
+import loginIllustrationDark from '../../assets/images/login-illustration-dark.jpg';
+import ThemeToggle from '../../components/common/ThemeToggle';
 import PasswordToggleButton from './PasswordToggleButton';
 import './auth.css';
 
 const Login = ({
   onForgotPassword,
-  onCreateAccount,
   onBackToPortal,
   onLoginSuccess,
 }) => {
-  const [email, setEmail] = useState('');
+  const { isDark } = useTheme();
+  const [email, setEmail] = useState(
+    () => localStorage.getItem('rememberedEmail') || ''
+  );
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(() =>
+    Boolean(localStorage.getItem('rememberedEmail'))
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(null);
@@ -28,8 +36,19 @@ const Login = ({
     setStatus(null);
 
     try {
-      const data = await login({ email: email.trim(), password });
-      localStorage.setItem('token', data.token);
+      const normalizedEmail = email.trim();
+      const data = await login({ email: normalizedEmail, password });
+
+      if (rememberMe) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('rememberedEmail', normalizedEmail);
+        sessionStorage.removeItem('token');
+      } else {
+        sessionStorage.setItem('token', data.token);
+        localStorage.removeItem('token');
+        localStorage.removeItem('rememberedEmail');
+      }
+
       setStatus({ type: 'success', text: data.message });
       onLoginSuccess?.(data.user);
     } catch (error) {
@@ -41,12 +60,15 @@ const Login = ({
 
   return (
     <div className="auth-split-page">
+      <div className="auth-theme-corner">
+        <ThemeToggle />
+      </div>
       <div className="auth-split-wrap">
         <div className="auth-split-card">
           <div className="auth-split-visual">
             <div className="auth-split-image-frame">
               <img
-                src={loginIllustration}
+                src={isDark ? loginIllustrationDark : loginIllustration}
                 alt="Welcome back to Vendor Management System"
                 className="auth-split-image"
               />
@@ -152,6 +174,19 @@ const Login = ({
                 </div>
               </div>
 
+              <div className="auth-remember-row">
+                <label className="auth-checkbox-label" htmlFor="login-remember">
+                  <input
+                    id="login-remember"
+                    type="checkbox"
+                    className="auth-checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
+                  <span>Remember me</span>
+                </label>
+              </div>
+
               <div className="auth-split-submit-wrap">
                 <button
                   type="submit"
@@ -163,35 +198,18 @@ const Login = ({
               </div>
             </form>
 
-            {(onCreateAccount || onBackToPortal) && (
-              <>
-                <div className="auth-split-divider">Account Options</div>
-                <div className="auth-footer" style={{ marginTop: 0 }}>
-                  {onCreateAccount && (
-                    <div>
-                      Don&apos;t have an account?{' '}
-                      <button
-                        type="button"
-                        className="auth-link-btn"
-                        onClick={onCreateAccount}
-                      >
-                        Create account
-                      </button>
-                    </div>
-                  )}
-                  {onBackToPortal && (
-                    <div>
-                      <button
-                        type="button"
-                        className="auth-link-btn"
-                        onClick={onBackToPortal}
-                      >
-                        Back to Portal
-                      </button>
-                    </div>
-                  )}
+            {onBackToPortal && (
+              <div className="auth-footer" style={{ marginTop: 16 }}>
+                <div>
+                  <button
+                    type="button"
+                    className="auth-link-btn"
+                    onClick={onBackToPortal}
+                  >
+                    Back to Portal
+                  </button>
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
