@@ -13,7 +13,9 @@ const ForgotPassword = ({ onBackToLogin }) => {
   const [email, setEmail] = useState('');
   const [token, setToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(null);
 
@@ -34,8 +36,8 @@ const ForgotPassword = ({ onBackToLogin }) => {
 
       if (data.resetToken) {
         setToken(data.resetToken);
+        setStep('reset');
       }
-      setStep('reset');
     } catch (error) {
       setStatus({ type: 'error', text: error.message });
     } finally {
@@ -46,10 +48,19 @@ const ForgotPassword = ({ onBackToLogin }) => {
   const handleResetPassword = async (e) => {
     e.preventDefault();
 
-    if (!token.trim() || !newPassword) {
+    if (!token.trim()) {
       setStatus({
         type: 'error',
-        text: 'Please enter the reset token and a new password.',
+        text: 'Reset session expired. Please enter your email again.',
+      });
+      setStep('request');
+      return;
+    }
+
+    if (!newPassword || !confirmPassword) {
+      setStatus({
+        type: 'error',
+        text: 'Please enter and confirm your new password.',
       });
       return;
     }
@@ -62,6 +73,14 @@ const ForgotPassword = ({ onBackToLogin }) => {
       return;
     }
 
+    if (newPassword !== confirmPassword) {
+      setStatus({
+        type: 'error',
+        text: 'New password and confirm password do not match.',
+      });
+      return;
+    }
+
     setIsLoading(true);
     setStatus(null);
 
@@ -69,6 +88,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
       const data = await resetPassword({ token: token.trim(), newPassword });
       setStatus({ type: 'success', text: data.message });
       setNewPassword('');
+      setConfirmPassword('');
       setToken('');
     } catch (error) {
       setStatus({ type: 'error', text: error.message });
@@ -95,8 +115,8 @@ const ForgotPassword = ({ onBackToLogin }) => {
               </h1>
               <p className="auth-split-subtitle">
                 {step === 'request'
-                  ? "Enter your email address and we'll send you a reset link"
-                  : 'Enter your reset token and choose a new password'}
+                  ? 'Enter your email address to verify your account'
+                  : 'Enter and confirm your new password below'}
               </p>
             </div>
 
@@ -148,41 +168,12 @@ const ForgotPassword = ({ onBackToLogin }) => {
                     className="auth-split-submit-btn"
                     disabled={isLoading}
                   >
-                    {isLoading ? 'Sending...' : 'Send Reset Link'}
+                    {isLoading ? 'Verifying...' : 'Continue'}
                   </button>
                 </div>
               </form>
             ) : (
               <form className="auth-form" onSubmit={handleResetPassword} noValidate>
-                <div className="auth-field">
-                  <label className="auth-label" htmlFor="reset-token">
-                    Reset Token
-                  </label>
-                  <div className="auth-icon-input-wrap">
-                    <span className="auth-input-icon" aria-hidden="true">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
-                      </svg>
-                    </span>
-                    <input
-                      id="reset-token"
-                      className="auth-split-input"
-                      type="text"
-                      placeholder="Paste your reset token"
-                      value={token}
-                      onChange={(e) => setToken(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-
                 <div className="auth-field">
                   <label className="auth-label" htmlFor="reset-password">
                     New Password
@@ -204,7 +195,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
                     <input
                       id="reset-password"
                       className="auth-split-input auth-split-input--with-toggle"
-                      type={showPassword ? 'text' : 'password'}
+                      type={showNewPassword ? 'text' : 'password'}
                       placeholder="At least 6 characters"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -212,8 +203,43 @@ const ForgotPassword = ({ onBackToLogin }) => {
                       required
                     />
                     <PasswordToggleButton
-                      showPassword={showPassword}
-                      onToggle={() => setShowPassword((prev) => !prev)}
+                      showPassword={showNewPassword}
+                      onToggle={() => setShowNewPassword((prev) => !prev)}
+                    />
+                  </div>
+                </div>
+
+                <div className="auth-field">
+                  <label className="auth-label" htmlFor="confirm-reset-password">
+                    Confirm New Password
+                  </label>
+                  <div className="auth-icon-input-wrap">
+                    <span className="auth-input-icon" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                      </svg>
+                    </span>
+                    <input
+                      id="confirm-reset-password"
+                      className="auth-split-input auth-split-input--with-toggle"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      placeholder="Re-enter new password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
+                      required
+                    />
+                    <PasswordToggleButton
+                      showPassword={showConfirmPassword}
+                      onToggle={() => setShowConfirmPassword((prev) => !prev)}
                     />
                   </div>
                 </div>
@@ -230,43 +256,34 @@ const ForgotPassword = ({ onBackToLogin }) => {
               </form>
             )}
 
-            <div className="auth-split-divider">Account Options</div>
-            <div className="auth-footer" style={{ marginTop: 0 }}>
+            <div className="auth-footer" style={{ marginTop: 16 }}>
               <div>
-                {step === 'request' ? (
-                  <button
-                    type="button"
-                    className="auth-link-btn"
-                    onClick={() => {
-                      setStatus(null);
-                      setStep('reset');
-                    }}
-                  >
-                    Already have a reset token?
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="auth-link-btn"
-                    onClick={() => {
-                      setStatus(null);
-                      setStep('request');
-                    }}
-                  >
-                    Request a new token
-                  </button>
-                )}
-                {onBackToLogin && (
+                {step === 'reset' && (
                   <>
-                    {' · '}
                     <button
                       type="button"
                       className="auth-link-btn"
-                      onClick={onBackToLogin}
+                      onClick={() => {
+                        setStatus(null);
+                        setToken('');
+                        setNewPassword('');
+                        setConfirmPassword('');
+                        setStep('request');
+                      }}
                     >
-                      Back to Sign In
+                      Use another email
                     </button>
+                    {onBackToLogin && ' · '}
                   </>
+                )}
+                {onBackToLogin && (
+                  <button
+                    type="button"
+                    className="auth-link-btn"
+                    onClick={onBackToLogin}
+                  >
+                    Back to Sign In
+                  </button>
                 )}
               </div>
             </div>
