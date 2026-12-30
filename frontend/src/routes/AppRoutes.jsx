@@ -25,6 +25,12 @@ import PendingApprovals from '../pages/manager/PendingApprovals';
 import ApprovedRequests from '../pages/manager/ApprovedRequests';
 import RejectedRequests from '../pages/manager/RejectedRequests';
 import ApprovalDetails from '../pages/manager/ApprovalDetails';
+import ProcurementDashboard from '../pages/procurement/ProcurementDashboard';
+import Vendors from '../pages/procurement/Vendors';
+import PurchaseOrders from '../pages/procurement/PurchaseOrders';
+import CreatePurchaseOrder from '../pages/procurement/CreatePurchaseOrder';
+import DeliveryTracking from '../pages/procurement/DeliveryTracking';
+import ProcurementReports from '../pages/procurement/ProcurementReports';
 import Profile from '../pages/shared/Profile';
 import NotFound from '../pages/shared/NotFound';
 import ProtectedRoute from './ProtectedRoute';
@@ -46,6 +52,15 @@ const MANAGER_NAV = [
   { key: 'rejected', label: 'Rejected Requests' },
 ];
 
+const PROCUREMENT_NAV = [
+  { key: 'dashboard', label: 'Dashboard' },
+  { key: 'vendors', label: 'Vendors' },
+  { key: 'orders', label: 'Purchase Orders' },
+  { key: 'create-po', label: 'Create Purchase Order' },
+  { key: 'deliveries', label: 'Delivery Tracking' },
+  { key: 'reports', label: 'Reports' },
+];
+
 const EMPLOYEE_NAV = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'create-request', label: 'Create Request' },
@@ -55,6 +70,7 @@ const EMPLOYEE_NAV = [
 const ROLE_HOME = {
   admin: '/admin/dashboard',
   manager: '/manager/dashboard',
+  procurement: '/procurement/dashboard',
   employee: '/employee/dashboard',
 };
 
@@ -136,6 +152,20 @@ const ManagerApprovalDetailsRoute = () => {
             : `/manager/${returnView}`
         )
       }
+    />
+  );
+};
+
+const ProcurementCreatePORoute = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const preselectedRequest = location.state?.preselectedRequest || null;
+
+  return (
+    <CreatePurchaseOrder
+      preselectedRequest={preselectedRequest}
+      onCreated={() => navigate('/procurement/orders')}
+      onCancel={() => navigate('/procurement/orders')}
     />
   );
 };
@@ -324,6 +354,76 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
                     path="*"
                     element={
                       <NotFound onBack={() => navigate('/manager/dashboard')} />
+                    }
+                  />
+                </Routes>
+              </PortalShell>
+            </RoleBasedRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/procurement/*"
+        element={
+          <ProtectedRoute user={user}>
+            <RoleBasedRoute
+              user={user}
+              allowedRoles={['procurement']}
+              fallbackPath={getRoleHome(user?.role)}
+            >
+              <PortalShell
+                portalTitle="Procurement Portal"
+                basePath="/procurement"
+                navItems={PROCUREMENT_NAV}
+                user={user}
+                onLogout={onLogout}
+              >
+                <Routes>
+                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route
+                    path="dashboard"
+                    element={
+                      <ProcurementDashboard
+                        onNavigate={(key) => navigate(`/procurement/${key}`)}
+                        onCreateFromRequest={(reqItem) =>
+                          navigate('/procurement/create-po', {
+                            state: { preselectedRequest: reqItem },
+                          })
+                        }
+                      />
+                    }
+                  />
+                  <Route path="vendors" element={<Vendors />} />
+                  <Route
+                    path="orders"
+                    element={
+                      <PurchaseOrders
+                        onNavigate={(key) => navigate(`/procurement/${key}`)}
+                      />
+                    }
+                  />
+                  <Route
+                    path="create-po"
+                    element={<ProcurementCreatePORoute />}
+                  />
+                  <Route path="deliveries" element={<DeliveryTracking />} />
+                  <Route path="reports" element={<ProcurementReports />} />
+                  <Route
+                    path="profile"
+                    element={
+                      <Profile
+                        currentUser={user}
+                        onUserUpdated={onUserUpdated}
+                      />
+                    }
+                  />
+                  <Route
+                    path="*"
+                    element={
+                      <NotFound
+                        onBack={() => navigate('/procurement/dashboard')}
+                      />
                     }
                   />
                 </Routes>
