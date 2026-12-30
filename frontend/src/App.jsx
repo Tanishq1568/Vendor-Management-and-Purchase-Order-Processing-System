@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import Landing from './pages/landing/Landing';
 import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import DashboardLayout from './components/layout/DashboardLayout';
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -56,11 +55,12 @@ const App = () => {
   const [employeeView, setEmployeeView] = useState('dashboard');
   const [selectedRequestId, setSelectedRequestId] = useState(null);
   const [checkingSession, setCheckingSession] = useState(() =>
-    Boolean(localStorage.getItem('token'))
+    Boolean(localStorage.getItem('token') || sessionStorage.getItem('token'))
   );
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token =
+      localStorage.getItem('token') || sessionStorage.getItem('token');
     if (!token) return;
 
     const loadUser = async () => {
@@ -69,6 +69,7 @@ const App = () => {
         setUser(data.user);
       } catch {
         localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
       } finally {
         setCheckingSession(false);
       }
@@ -79,6 +80,7 @@ const App = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
     setUser(null);
     setAdminView('dashboard');
     setManagerView('dashboard');
@@ -309,15 +311,6 @@ const App = () => {
     return <Landing onLoginClick={() => setPage('login')} />;
   }
 
-  if (page === 'register') {
-    return (
-      <Register
-        onBackToLogin={() => setPage('login')}
-        onRegisterSuccess={(newUser) => setUser(newUser)}
-      />
-    );
-  }
-
   if (page === 'forgot-password') {
     return <ForgotPassword onBackToLogin={() => setPage('login')} />;
   }
@@ -326,7 +319,6 @@ const App = () => {
     return (
       <Login
         onForgotPassword={() => setPage('forgot-password')}
-        onCreateAccount={() => setPage('register')}
         onBackToPortal={() => setPage('landing')}
         onLoginSuccess={(loggedInUser) => setUser(loggedInUser)}
       />

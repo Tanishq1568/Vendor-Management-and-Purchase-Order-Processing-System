@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { createUser, deleteUser, getUsers } from '../../services/userService';
+import roleEmployeeImg from '../../assets/images/role-employee.png';
+import roleManagerImg from '../../assets/images/role-manager.png';
+import roleProcurementImg from '../../assets/images/role-procurement.png';
+import PasswordToggleButton from '../auth/PasswordToggleButton';
 import '../auth/auth.css';
 
 const ROLE_OPTIONS = [
-  { value: 'employee', label: 'Employee' },
-  { value: 'manager', label: 'Manager' },
-  { value: 'procurement', label: 'Procurement' },
-  { value: 'admin', label: 'Admin' },
+  { value: 'employee', label: 'Employee', image: roleEmployeeImg },
+  { value: 'manager', label: 'Manager', image: roleManagerImg },
+  { value: 'procurement', label: 'Procurement', image: roleProcurementImg },
 ];
 
 const INITIAL_FORM = {
@@ -158,7 +161,7 @@ const Users = ({ currentUser }) => {
               />
             </div>
 
-            <div className="auth-field">
+            <div className="auth-field portal-form-full">
               <label className="auth-label" htmlFor="user-password">
                 Password
               </label>
@@ -173,34 +176,36 @@ const Users = ({ currentUser }) => {
                   onChange={handleChange}
                   required
                 />
-                <button
-                  type="button"
-                  className="auth-toggle-btn"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
+                <PasswordToggleButton
+                  showPassword={showPassword}
+                  onToggle={() => setShowPassword((prev) => !prev)}
+                />
               </div>
             </div>
 
-            <div className="auth-field">
-              <label className="auth-label" htmlFor="user-role">
-                Role
-              </label>
-              <select
-                id="user-role"
-                name="role"
-                className="auth-input"
-                value={form.role}
-                onChange={handleChange}
+            <div className="auth-field portal-form-full">
+              <span className="auth-label">Role</span>
+              <div
+                className="auth-role-group"
+                role="radiogroup"
+                aria-label="Select Role"
               >
-                {ROLE_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
+                {ROLE_OPTIONS.map(({ value, label, image }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.role === value}
+                    className={`auth-role-option ${
+                      form.role === value ? 'auth-role-option--active' : ''
+                    }`}
+                    onClick={() => setForm((prev) => ({ ...prev, role: value }))}
+                  >
+                    <img src={image} alt={label} className="auth-role-img" />
+                    <span>{label}</span>
+                  </button>
                 ))}
-              </select>
+              </div>
             </div>
           </div>
 

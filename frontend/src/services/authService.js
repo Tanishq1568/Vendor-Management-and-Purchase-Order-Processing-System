@@ -1,11 +1,5 @@
 import { apiRequest } from './api';
 
-export const register = (userData) =>
-  apiRequest('/auth/register', {
-    method: 'POST',
-    body: userData,
-  });
-
 export const login = (credentials) =>
   apiRequest('/auth/login', {
     method: 'POST',

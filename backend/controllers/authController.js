@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import {
-  createUser,
   findUserByEmail,
   findUserByValidResetToken,
   findUserWithPasswordById,
@@ -21,49 +20,6 @@ const signToken = (user) =>
 
 const hashToken = (token) =>
   crypto.createHash('sha256').update(token).digest('hex');
-
-export const register = async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
-
-    if (!name?.trim() || !email?.trim() || !password) {
-      return res
-        .status(400)
-        .json({ message: 'Name, email, and password are required.' });
-    }
-
-    if (password.length < 6) {
-      return res
-        .status(400)
-        .json({ message: 'Password must be at least 6 characters.' });
-    }
-
-    const existingUser = await findUserByEmail(email.trim());
-    if (existingUser) {
-      return res.status(409).json({ message: 'Email is already registered.' });
-    }
-
-    const passwordHash = await bcrypt.hash(password, 10);
-    const allowedRoles = ['employee', 'manager', 'procurement'];
-    const safeRole = allowedRoles.includes(role) ? role : 'employee';
-
-    const user = await createUser({
-      name: name.trim(),
-      email: email.trim(),
-      passwordHash,
-      role: safeRole,
-    });
-
-    return res.status(201).json({
-      message: 'Account created successfully.',
-      token: signToken(user),
-      user: sanitizeUser(user),
-    });
-  } catch (error) {
-    console.error('Register error:', error);
-    return res.status(500).json({ message: 'Server error during registration.' });
-  }
-};
 
 export const login = async (req, res) => {
   try {
