@@ -1,3 +1,10 @@
+import { useState } from 'react';
+import {
+  ExitIcon,
+  NavIcon,
+  SidebarToggleIcon,
+} from '../../assets/icons/sidebarIcons';
+import ThemeToggle from '../common/ThemeToggle';
 import './DashboardLayout.css';
 
 const getInitials = (name = '') =>
@@ -18,85 +25,119 @@ const DashboardLayout = ({
   currentUser,
   onLogout,
   children,
-}) => (
-  <div className="portal-shell">
-    <aside className="portal-sidebar">
-      <div>
-        <div className="portal-brand">
-          <div className="portal-logo" aria-label="VMS Logo">
-            VMS
+}) => {
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  return (
+    <div
+      className={`portal-shell ${
+        isSidebarCollapsed ? 'portal-shell--collapsed' : ''
+      }`}
+    >
+      <aside className="portal-sidebar">
+        <div>
+          <div className="portal-brand">
+            <div className="portal-logo" aria-label="VMS Logo">
+              VMS
+            </div>
+            {!isSidebarCollapsed && (
+              <div className="portal-brand-text">
+                <p className="portal-brand-title">Vendor Management</p>
+                <p className="portal-brand-sub">{portalTitle}</p>
+              </div>
+            )}
           </div>
-          <div>
-            <p className="portal-brand-title">Vendor Management</p>
-            <p className="portal-brand-sub">{portalTitle}</p>
-          </div>
+
+          <nav className="portal-nav" aria-label={`${portalTitle} navigation`}>
+            {navItems.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                title={isSidebarCollapsed ? label : undefined}
+                aria-label={label}
+                className={`portal-nav-btn ${
+                  !isProfileActive && activeKey === key
+                    ? 'portal-nav-btn--active'
+                    : ''
+                }`}
+                onClick={() => onNavigate(key)}
+              >
+                <span className="portal-nav-icon" aria-hidden="true">
+                  <NavIcon name={key} />
+                </span>
+                {!isSidebarCollapsed && (
+                  <span className="portal-nav-label">{label}</span>
+                )}
+              </button>
+            ))}
+          </nav>
         </div>
 
-        <nav className="portal-nav" aria-label={`${portalTitle} navigation`}>
-          {navItems.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              className={`portal-nav-btn ${
-                !isProfileActive && activeKey === key
-                  ? 'portal-nav-btn--active'
-                  : ''
-              }`}
-              onClick={() => onNavigate(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-      </div>
-
-      <div className="portal-sidebar-footer">
-        <button type="button" className="portal-logout-btn" onClick={onLogout}>
-          <svg
-            className="portal-logout-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
-          <span>Sign Out</span>
-        </button>
-      </div>
-    </aside>
-
-    <main className="portal-main">
-      <div className="portal-content">
-        <div className="portal-topbar">
+        <div className="portal-sidebar-footer">
           <button
             type="button"
-            className={`portal-profile-trigger ${
-              isProfileActive ? 'portal-profile-trigger--active' : ''
-            }`}
-            onClick={onOpenProfile}
-            aria-label="Open profile"
-            title="Open Profile"
+            className="portal-logout-btn"
+            onClick={onLogout}
+            title={isSidebarCollapsed ? 'Sign Out' : undefined}
+            aria-label="Sign Out"
           >
-            <span className="portal-profile-meta">
-              <span className="portal-profile-name">{currentUser.name}</span>
-              <span className="portal-profile-role">{currentUser.role}</span>
+            <span className="portal-logout-icon">
+              <ExitIcon />
             </span>
-            <span className="portal-profile-avatar" aria-hidden="true">
-              {getInitials(currentUser.name)}
-            </span>
+            {!isSidebarCollapsed && <span>Sign Out</span>}
           </button>
         </div>
+      </aside>
 
-        {children}
-      </div>
-    </main>
-  </div>
-);
+      <main className="portal-main">
+        <div className="portal-content">
+          <div className="portal-topbar">
+            <div className="portal-topbar-left">
+              <button
+                type="button"
+                className={`portal-sidebar-toggle ${
+                  isSidebarCollapsed ? 'portal-sidebar-toggle--collapsed' : ''
+                }`}
+                onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+                aria-label={
+                  isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+                }
+                title={isSidebarCollapsed ? 'Open sidebar' : 'Close sidebar'}
+              >
+                <SidebarToggleIcon />
+              </button>
+              <span className="portal-topbar-divider" aria-hidden="true" />
+              <span className="portal-topbar-title">{portalTitle}</span>
+            </div>
+
+            <div className="portal-topbar-right">
+              <ThemeToggle />
+
+              <button
+                type="button"
+                className={`portal-profile-trigger ${
+                  isProfileActive ? 'portal-profile-trigger--active' : ''
+                }`}
+                onClick={onOpenProfile}
+                aria-label="Open profile"
+                title="Open Profile"
+              >
+                <span className="portal-profile-meta">
+                  <span className="portal-profile-name">{currentUser.name}</span>
+                  <span className="portal-profile-role">{currentUser.role}</span>
+                </span>
+                <span className="portal-profile-avatar" aria-hidden="true">
+                  {getInitials(currentUser.name)}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+};
 
 export default DashboardLayout;
