@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import {
   createUser,
+  deleteUserById,
   findUserByEmail,
   listUsers,
   sanitizeUser,
@@ -60,5 +61,30 @@ export const createNewUser = async (req, res) => {
   } catch (error) {
     console.error('Create user error:', error);
     return res.status(500).json({ message: 'Server error while creating user.' });
+  }
+};
+
+export const removeUser = async (req, res) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (!Number.isInteger(targetId)) {
+      return res.status(400).json({ message: 'Invalid user ID.' });
+    }
+
+    if (targetId === req.user.id) {
+      return res
+        .status(400)
+        .json({ message: 'You cannot delete your own active account.' });
+    }
+
+    const deleted = await deleteUserById(targetId);
+    if (!deleted) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    return res.status(200).json({ message: 'User deleted successfully.' });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    return res.status(500).json({ message: 'Server error while deleting user.' });
   }
 };

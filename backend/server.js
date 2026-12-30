@@ -3,8 +3,18 @@ import cors from 'cors';
 import 'dotenv/config';
 import { connectDB } from './config/db.js';
 import { initUserTable } from './models/userModel.js';
+import { initDepartmentTable } from './models/departmentModel.js';
+import { initVendorTable } from './models/vendorModel.js';
+import { initRequestTables } from './models/requestModel.js';
+import { initAdminTables } from './models/adminModel.js';
+import { initApprovalTable } from './models/approvalModel.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import departmentRoutes from './routes/departmentRoutes.js';
+import vendorRoutes from './routes/vendorRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import requestRoutes from './routes/requestRoutes.js';
+import approvalRoutes from './routes/approvalRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -22,6 +32,11 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/departments', departmentRoutes);
+app.use('/api/vendors', vendorRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/requests', requestRoutes);
+app.use('/api/approvals', approvalRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: `Route not found: ${req.originalUrl}` });
@@ -31,6 +46,11 @@ const startServer = async () => {
   try {
     await connectDB();
     await initUserTable();
+    await initDepartmentTable();
+    await initVendorTable();
+    await initRequestTables();
+    await initAdminTables();
+    await initApprovalTable();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);

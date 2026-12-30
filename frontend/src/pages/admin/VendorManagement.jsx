@@ -136,7 +136,7 @@ const VendorManagement = () => {
                 name="name"
                 className="auth-input"
                 type="text"
-                placeholder="Acme Logistics"
+                placeholder="ABC Logistics"
                 value={form.name}
                 onChange={handleChange}
                 required
@@ -152,7 +152,7 @@ const VendorManagement = () => {
                 name="email"
                 className="auth-input"
                 type="email"
-                placeholder="orders@acme.com"
+                placeholder="abc@examplecom"
                 value={form.email}
                 onChange={handleChange}
                 required
@@ -168,7 +168,7 @@ const VendorManagement = () => {
                 name="phone"
                 className="auth-input"
                 type="text"
-                placeholder="+1-555-0199"
+                placeholder="Enter the phone number"
                 value={form.phone}
                 onChange={handleChange}
               />

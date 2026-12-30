@@ -7,3 +7,8 @@ export const createUser = (userData) =>
     method: 'POST',
     body: userData,
   });
+
+export const deleteUser = (id) =>
+  apiRequest(`/users/${id}`, {
+    method: 'DELETE',
+  });
