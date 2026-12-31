@@ -1,8 +1,5 @@
 .landing-page {
-  --landing-bg: linear-gradient(135deg, #fffafa 0%, #fff1f2 52%, #ffe4e6 100%);
-  --landing-text: #1f1215;
-  --landing-glow-1: radial-gradient(circle, rgba(244, 63, 94, 0.14) 0%, rgba(254, 205, 211, 0) 70%);
-  --landing-glow-2: radial-gradient(circle, rgba(251, 113, 133, 0.14) 0%, rgba(255, 228, 230, 0) 70%);
+  --landing-bg: #ffe4e6;
   --landing-logo-bg: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
   --landing-logo-shadow: 0 6px 16px rgba(225, 29, 72, 0.24);
   --landing-heading: #2b1419;
@@ -26,20 +23,15 @@
   --landing-icon-color: #e11d48;
 
   min-height: 100vh;
-  background: var(--landing-bg);
-  color: var(--landing-text);
+  background-color: var(--landing-bg);
+  color: var(--landing-heading);
   display: flex;
   flex-direction: column;
-  position: relative;
-  overflow: hidden;
-  transition: background 0.25s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.2s ease;
 }
 
 [data-theme='dark'] .landing-page {
-  --landing-bg: linear-gradient(135deg, #16070c 0%, #250d14 55%, #34131d 100%);
-  --landing-text: #fdf3f5;
-  --landing-glow-1: radial-gradient(circle, rgba(244, 119, 121, 0.16) 0%, rgba(244, 119, 121, 0) 70%);
-  --landing-glow-2: radial-gradient(circle, rgba(244, 119, 121, 0.12) 0%, rgba(37, 13, 20, 0) 70%);
+  --landing-bg: #250d14;
   --landing-logo-bg: linear-gradient(135deg, #f89698 0%, #df595c 100%);
   --landing-logo-shadow: 0 6px 16px rgba(244, 119, 121, 0.25);
   --landing-heading: #fdf3f5;
@@ -53,9 +45,9 @@
   --landing-cta-shadow: 0 10px 24px rgba(244, 119, 121, 0.26);
   --landing-cta-hover-shadow: 0 14px 30px rgba(244, 119, 121, 0.36);
   --landing-ring-border: rgba(244, 119, 121, 0.24);
-  --landing-ring-bg: rgba(20, 7, 11, 0.5);
-  --landing-ring-shadow: 0 0 0 14px rgba(37, 13, 20, 0.58), 0 20px 50px rgba(0, 0, 0, 0.45);
-  --landing-card-bg: rgba(37, 13, 20, 0.9);
+  --landing-ring-bg: rgba(20, 7, 11, 0.45);
+  --landing-ring-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  --landing-card-bg: #1c090f;
   --landing-card-border: rgba(244, 119, 121, 0.22);
   --landing-card-hover-border: rgba(244, 119, 121, 0.58);
   --landing-card-hover-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
@@ -63,39 +55,14 @@
   --landing-icon-color: #f47779;
 }
 
-.landing-page::before,
-.landing-page::after {
-  content: '';
-  position: absolute;
-  border-radius: 999px;
-  pointer-events: none;
-}
-
-.landing-page::before {
-  width: 520px;
-  height: 520px;
-  top: -160px;
-  right: -120px;
-  background: var(--landing-glow-1);
-}
-
-.landing-page::after {
-  width: 420px;
-  height: 420px;
-  bottom: -140px;
-  left: -100px;
-  background: var(--landing-glow-2);
-}
-
-.landing-nav {
-  position: relative;
-  z-index: 2;
-  background: transparent;
+.landing-nav-inner,
+.landing-main {
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .landing-nav-inner {
-  max-width: 1140px;
-  margin: 0 auto;
   padding: 16px 24px;
   display: flex;
   align-items: center;
@@ -103,16 +70,15 @@
   gap: 16px;
 }
 
-.landing-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
+.landing-nav-actions,
 .landing-brand {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.landing-nav-actions {
+  gap: 10px;
 }
 
 .landing-logo {
@@ -135,7 +101,6 @@
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--landing-heading);
 }
 
 .landing-nav-btn {
@@ -158,12 +123,7 @@
 }
 
 .landing-main {
-  position: relative;
-  z-index: 2;
   flex: 1;
-  max-width: 1140px;
-  width: 100%;
-  margin: 0 auto;
   padding: 48px 24px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -181,7 +141,6 @@
   font-weight: 800;
   line-height: 1.14;
   letter-spacing: -0.02em;
-  color: var(--landing-heading);
 }
 
 .landing-tagline {
@@ -210,19 +169,12 @@
   filter: brightness(1.03);
 }
 
-.landing-showcase-wrap {
-  position: relative;
-  padding: 16px;
-}
-
 .landing-showcase-ring {
-  position: relative;
   padding: 20px;
   border-radius: 24px;
   border: 1px solid var(--landing-ring-border);
   background: var(--landing-ring-bg);
   box-shadow: var(--landing-ring-shadow);
-  backdrop-filter: blur(8px);
 }
 
 .landing-feature-grid {
@@ -269,7 +221,17 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--landing-heading);
+}
+
+@media (max-width: 1024px) {
+  .landing-main {
+    padding: 36px 24px;
+    gap: 36px;
+  }
+
+  .landing-feature-card {
+    padding: 20px 16px;
+  }
 }
 
 @media (max-width: 920px) {
@@ -277,10 +239,6 @@
     grid-template-columns: 1fr;
     padding: 36px 20px;
     gap: 36px;
-  }
-
-  .landing-showcase-wrap {
-    padding: 8px;
   }
 }
 

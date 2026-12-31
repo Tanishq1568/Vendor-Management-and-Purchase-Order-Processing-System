@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
+  CloseIcon,
   ExitIcon,
+  MobileMenuIcon,
   NavIcon,
   SidebarToggleIcon,
 } from '../../assets/icons/sidebarIcons';
@@ -20,6 +22,12 @@ const DashboardLayout = ({
   children,
 }) => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  const handleSelectNav = (key) => {
+    setIsMobileNavOpen(false);
+    onNavigate(key);
+  };
 
   return (
     <div
@@ -27,18 +35,38 @@ const DashboardLayout = ({
         isSidebarCollapsed ? 'portal-shell--collapsed' : ''
       }`}
     >
-      <aside className="portal-sidebar">
+      {isMobileNavOpen && (
+        <div
+          className="portal-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setIsMobileNavOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`portal-sidebar ${
+          isMobileNavOpen ? 'portal-sidebar--mobile-open' : ''
+        }`}
+      >
         <div>
           <div className="portal-brand">
             <div className="portal-logo" aria-label="VMS Logo">
               VMS
             </div>
-            {!isSidebarCollapsed && (
+            {(!isSidebarCollapsed || isMobileNavOpen) && (
               <div className="portal-brand-text">
                 <p className="portal-brand-title">Vendor Management</p>
                 <p className="portal-brand-sub">{portalTitle}</p>
               </div>
             )}
+            <button
+              type="button"
+              className="portal-mobile-close-btn"
+              onClick={() => setIsMobileNavOpen(false)}
+              aria-label="Close navigation menu"
+            >
+              <CloseIcon />
+            </button>
           </div>
 
           <nav className="portal-nav" aria-label={`${portalTitle} navigation`}>
@@ -46,19 +74,19 @@ const DashboardLayout = ({
               <button
                 key={key}
                 type="button"
-                title={isSidebarCollapsed ? label : undefined}
+                title={isSidebarCollapsed && !isMobileNavOpen ? label : undefined}
                 aria-label={label}
                 className={`portal-nav-btn ${
                   !isProfileActive && activeKey === key
                     ? 'portal-nav-btn--active'
                     : ''
                 }`}
-                onClick={() => onNavigate(key)}
+                onClick={() => handleSelectNav(key)}
               >
                 <span className="portal-nav-icon" aria-hidden="true">
                   <NavIcon name={key} />
                 </span>
-                {!isSidebarCollapsed && (
+                {(!isSidebarCollapsed || isMobileNavOpen) && (
                   <span className="portal-nav-label">{label}</span>
                 )}
               </button>
@@ -70,14 +98,17 @@ const DashboardLayout = ({
           <button
             type="button"
             className="portal-logout-btn"
-            onClick={onLogout}
-            title={isSidebarCollapsed ? 'Sign Out' : undefined}
+            onClick={() => {
+              setIsMobileNavOpen(false);
+              onLogout();
+            }}
+            title={isSidebarCollapsed && !isMobileNavOpen ? 'Sign Out' : undefined}
             aria-label="Sign Out"
           >
             <span className="portal-logout-icon">
               <ExitIcon />
             </span>
-            {!isSidebarCollapsed && <span>Sign Out</span>}
+            {(!isSidebarCollapsed || isMobileNavOpen) && <span>Sign Out</span>}
           </button>
         </div>
       </aside>
@@ -99,6 +130,14 @@ const DashboardLayout = ({
               >
                 <SidebarToggleIcon />
               </button>
+              <button
+                type="button"
+                className="portal-mobile-menu-btn"
+                onClick={() => setIsMobileNavOpen(true)}
+                aria-label="Open navigation menu"
+              >
+                <MobileMenuIcon />
+              </button>
               <span className="portal-topbar-divider" aria-hidden="true" />
               <span className="portal-topbar-title">{portalTitle}</span>
             </div>
@@ -111,7 +150,10 @@ const DashboardLayout = ({
                 className={`portal-profile-trigger ${
                   isProfileActive ? 'portal-profile-trigger--active' : ''
                 }`}
-                onClick={onOpenProfile}
+                onClick={() => {
+                  setIsMobileNavOpen(false);
+                  onOpenProfile();
+                }}
                 aria-label="Open profile"
                 title="Open Profile"
               >

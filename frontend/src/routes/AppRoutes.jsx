@@ -33,6 +33,7 @@ import DeliveryTracking from '../pages/procurement/DeliveryTracking';
 import ProcurementReports from '../pages/procurement/ProcurementReports';
 import Profile from '../pages/shared/Profile';
 import NotFound from '../pages/shared/NotFound';
+import { useIsMobile } from '../hooks/useIsMobile';
 import ProtectedRoute from './ProtectedRoute';
 import RoleBasedRoute from './RoleBasedRoute';
 
@@ -81,6 +82,7 @@ const PortalShell = ({
   basePath,
   navItems,
   user,
+  isMobile,
   onLogout,
   children,
 }) => {
@@ -116,7 +118,7 @@ const PortalShell = ({
       currentUser={user}
       onLogout={() => {
         onLogout();
-        navigate('/', { replace: true });
+        navigate(isMobile ? '/login' : '/', { replace: true });
       }}
     >
       {children}
@@ -172,6 +174,7 @@ const ProcurementCreatePORoute = () => {
 
 const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   const handleLoginSuccess = (loggedInUser) => {
     onLoginSuccess(loggedInUser);
@@ -185,6 +188,8 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
         element={
           user ? (
             <Navigate to={getRoleHome(user.role)} replace />
+          ) : isMobile ? (
+            <Navigate to="/login" replace />
           ) : (
             <Landing onLoginClick={() => navigate('/login')} />
           )
@@ -199,7 +204,7 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
           ) : (
             <Login
               onForgotPassword={() => navigate('/forgot-password')}
-              onBackToPortal={() => navigate('/')}
+              onBackToPortal={isMobile ? undefined : () => navigate('/')}
               onLoginSuccess={handleLoginSuccess}
             />
           )
@@ -231,6 +236,7 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
                 basePath="/admin"
                 navItems={ADMIN_NAV}
                 user={user}
+                isMobile={isMobile}
                 onLogout={onLogout}
               >
                 <Routes>
@@ -284,6 +290,7 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
                 basePath="/manager"
                 navItems={MANAGER_NAV}
                 user={user}
+                isMobile={isMobile}
                 onLogout={onLogout}
               >
                 <Routes>
@@ -377,6 +384,7 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
                 basePath="/procurement"
                 navItems={PROCUREMENT_NAV}
                 user={user}
+                isMobile={isMobile}
                 onLogout={onLogout}
               >
                 <Routes>
@@ -447,6 +455,7 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
                 basePath="/employee"
                 navItems={EMPLOYEE_NAV}
                 user={user}
+                isMobile={isMobile}
                 onLogout={onLogout}
               >
                 <Routes>
@@ -516,7 +525,11 @@ const AppRoutes = ({ user, onLoginSuccess, onLogout, onUserUpdated }) => {
         path="*"
         element={
           <NotFound
-            onBack={() => navigate(user ? getRoleHome(user.role) : '/')}
+            onBack={() =>
+              navigate(
+                user ? getRoleHome(user.role) : isMobile ? '/login' : '/'
+              )
+            }
           />
         }
       />

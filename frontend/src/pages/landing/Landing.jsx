@@ -52,7 +52,7 @@ const FEATURES = [
 
 const Landing = ({ onLoginClick }) => (
   <div className="landing-page">
-    <header className="landing-nav">
+    <header>
       <div className="landing-nav-inner">
         <div className="landing-brand">
           <div className="landing-logo" aria-label="VMS Logo">
@@ -81,7 +81,7 @@ const Landing = ({ onLoginClick }) => (
         </button>
       </section>
 
-      <section className="landing-showcase-wrap" aria-label="Platform modules">
+      <section aria-label="Platform modules">
         <div className="landing-showcase-ring">
           <div className="landing-feature-grid">
             {FEATURES.map(({ id, title, icon }) => (

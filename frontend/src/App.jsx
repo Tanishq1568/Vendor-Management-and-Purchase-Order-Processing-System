@@ -3,24 +3,53 @@ import { getMe } from './services/authService';
 import AppRoutes from './routes/AppRoutes';
 import './pages/auth/auth.css';
 
+const getStoredUser = () => {
+  const token =
+    localStorage.getItem('token') || sessionStorage.getItem('token');
+  if (!token) return null;
+
+  try {
+    const rawUser = localStorage.getItem('user');
+    return rawUser ? JSON.parse(rawUser) : null;
+  } catch {
+    return null;
+  }
+};
+
+const clearStoredSession = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  sessionStorage.removeItem('token');
+};
+
 const App = () => {
-  const [user, setUser] = useState(null);
-  const [checkingSession, setCheckingSession] = useState(() =>
-    Boolean(localStorage.getItem('token') || sessionStorage.getItem('token'))
-  );
+  const [user, setUser] = useState(getStoredUser);
+  const [checkingSession, setCheckingSession] = useState(() => {
+    const token =
+      localStorage.getItem('token') || sessionStorage.getItem('token');
+    return Boolean(token) && !getStoredUser();
+  });
 
   useEffect(() => {
     const token =
       localStorage.getItem('token') || sessionStorage.getItem('token');
     if (!token) return;
 
+    if (sessionStorage.getItem('token') && !localStorage.getItem('token')) {
+      localStorage.setItem('token', token);
+      sessionStorage.removeItem('token');
+    }
+
     const loadUser = async () => {
       try {
         const data = await getMe();
         setUser(data.user);
-      } catch {
-        localStorage.removeItem('token');
-        sessionStorage.removeItem('token');
+        localStorage.setItem('user', JSON.stringify(data.user));
+      } catch (error) {
+        if (error?.status === 401) {
+          clearStoredSession();
+          setUser(null);
+        }
       } finally {
         setCheckingSession(false);
       }
@@ -29,9 +58,18 @@ const App = () => {
     loadUser();
   }, []);
 
+  const handleLoginSuccess = (loggedInUser) => {
+    localStorage.setItem('user', JSON.stringify(loggedInUser));
+    setUser(loggedInUser);
+  };
+
+  const handleUserUpdated = (updatedUser) => {
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+    setUser(updatedUser);
+  };
+
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('token');
+    clearStoredSession();
     setUser(null);
   };
 
@@ -54,9 +92,9 @@ const App = () => {
   return (
     <AppRoutes
       user={user}
-      onLoginSuccess={(loggedInUser) => setUser(loggedInUser)}
+      onLoginSuccess={handleLoginSuccess}
       onLogout={handleLogout}
-      onUserUpdated={(updatedUser) => setUser(updatedUser)}
+      onUserUpdated={handleUserUpdated}
     />
   );
 };

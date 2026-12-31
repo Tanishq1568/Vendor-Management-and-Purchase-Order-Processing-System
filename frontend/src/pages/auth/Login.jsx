@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { login } from '../../services/authService';
 import { useTheme } from '../../hooks/useTheme';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import loginIllustration from '../../assets/images/login-illustration.jpg';
 import loginIllustrationDark from '../../assets/images/login-illustration-dark.jpg';
 import ThemeToggle from '../../components/common/ThemeToggle';
@@ -13,6 +14,7 @@ const Login = ({
   onLoginSuccess,
 }) => {
   const { isDark } = useTheme();
+  const isMobile = useIsMobile();
   const [email, setEmail] = useState(
     () => localStorage.getItem('rememberedEmail') || ''
   );
@@ -39,13 +41,13 @@ const Login = ({
       const normalizedEmail = email.trim();
       const data = await login({ email: normalizedEmail, password });
 
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      sessionStorage.removeItem('token');
+
       if (rememberMe) {
-        localStorage.setItem('token', data.token);
         localStorage.setItem('rememberedEmail', normalizedEmail);
-        sessionStorage.removeItem('token');
       } else {
-        sessionStorage.setItem('token', data.token);
-        localStorage.removeItem('token');
         localStorage.removeItem('rememberedEmail');
       }
 
@@ -198,8 +200,8 @@ const Login = ({
               </div>
             </form>
 
-            {onBackToPortal && (
-              <div className="auth-footer" style={{ marginTop: 16 }}>
+            {!isMobile && onBackToPortal && (
+              <div className="auth-footer auth-back-portal" style={{ marginTop: 16 }}>
                 <div>
                   <button
                     type="button"
