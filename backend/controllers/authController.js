@@ -132,14 +132,41 @@ export const resetPassword = async (req, res) => {
 export const getMe = async (req, res) =>
   res.status(200).json({ user: sanitizeUser(req.user) });
 
+const DATA_IMAGE_REGEX = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const MAX_PHOTO_LENGTH = 2 * 1024 * 1024;
+
 export const updateProfile = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, profilePhoto } = req.body;
     if (!name?.trim()) {
       return res.status(400).json({ message: 'Full name is required.' });
     }
 
-    const updated = await updateUserProfile(req.user.id, name.trim());
+    let nextPhoto = req.user.profile_photo || null;
+
+    if (profilePhoto !== undefined) {
+      if (profilePhoto === null || profilePhoto === '') {
+        nextPhoto = null;
+      } else if (
+        typeof profilePhoto !== 'string' ||
+        !DATA_IMAGE_REGEX.test(profilePhoto)
+      ) {
+        return res
+          .status(400)
+          .json({ message: 'Please upload a valid PNG, JPG, or WebP image.' });
+      } else if (profilePhoto.length > MAX_PHOTO_LENGTH) {
+        return res
+          .status(400)
+          .json({ message: 'Profile photo size exceeds the 2 MB limit.' });
+      } else {
+        nextPhoto = profilePhoto;
+      }
+    }
+
+    const updated = await updateUserProfile(req.user.id, {
+      name: name.trim(),
+      profilePhoto: nextPhoto,
+    });
     return res.status(200).json({
       message: 'Profile updated successfully.',
       user: sanitizeUser(updated),

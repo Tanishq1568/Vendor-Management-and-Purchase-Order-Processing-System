@@ -416,6 +416,8 @@
 .portal-profile-avatar {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
+  overflow: hidden;
   border-radius: 999px;
   background: var(--portal-logo-bg);
   color: #ffffff;
@@ -424,6 +426,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.portal-profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .portal-content {
@@ -709,6 +718,59 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--portal-heading);
+}
+
+.portal-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.portal-photo-preview {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid var(--portal-border);
+  background: var(--portal-logo-bg);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portal-photo-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.portal-photo-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portal-photo-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.portal-photo-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--portal-subtle);
+}
+
+.portal-photo-input {
+  display: none;
 }
 
 @media (max-width: 860px) {

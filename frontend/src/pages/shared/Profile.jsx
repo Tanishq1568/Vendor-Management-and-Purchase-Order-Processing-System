@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { changePassword, updateProfile } from '../../services/authService';
+import { getInitials, resizeImageToDataUrl } from '../../utils/avatar';
 
 const Profile = ({ currentUser, onUserUpdated }) => {
   const [name, setName] = useState(currentUser?.name || '');
+  const [profilePhoto, setProfilePhoto] = useState(
+    currentUser?.profilePhoto || null
+  );
   const [profileStatus, setProfileStatus] = useState(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const fileInputRef = useRef(null);
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -14,6 +19,57 @@ const Profile = ({ currentUser, onUserUpdated }) => {
   const [showPasswords, setShowPasswords] = useState(false);
   const [passwordStatus, setPasswordStatus] = useState(null);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
+
+  const savePhotoChange = async (nextPhoto, fallbackPhoto, successMessage) => {
+    const activeName = name.trim() || currentUser?.name || '';
+    if (!activeName) {
+      setProfileStatus({ type: 'error', text: 'Full name is required.' });
+      return;
+    }
+
+    setIsSavingProfile(true);
+    setProfileStatus(null);
+    try {
+      const data = await updateProfile({
+        name: activeName,
+        profilePhoto: nextPhoto,
+      });
+      onUserUpdated?.(data.user);
+      setProfilePhoto(data.user.profilePhoto || null);
+      setProfileStatus({ type: 'success', text: successMessage });
+    } catch (err) {
+      setProfilePhoto(fallbackPhoto);
+      setProfileStatus({ type: 'error', text: err.message });
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handlePhotoSelect = async ({ target }) => {
+    const file = target.files?.[0];
+    if (!file) return;
+
+    const previousPhoto = profilePhoto;
+    setProfileStatus(null);
+    try {
+      const dataUrl = await resizeImageToDataUrl(file);
+      setProfilePhoto(dataUrl);
+      await savePhotoChange(dataUrl, previousPhoto, 'Profile photo updated.');
+    } catch (err) {
+      setProfileStatus({ type: 'error', text: err.message });
+    } finally {
+      target.value = '';
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    const previousPhoto = profilePhoto;
+    setProfilePhoto(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    await savePhotoChange(null, previousPhoto, 'Profile photo removed.');
+  };
 
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
@@ -25,8 +81,12 @@ const Profile = ({ currentUser, onUserUpdated }) => {
     setIsSavingProfile(true);
     setProfileStatus(null);
     try {
-      const data = await updateProfile({ name: name.trim() });
+      const data = await updateProfile({
+        name: name.trim(),
+        profilePhoto,
+      });
       onUserUpdated?.(data.user);
+      setProfilePhoto(data.user.profilePhoto || null);
       setProfileStatus({ type: 'success', text: data.message });
     } catch (err) {
       setProfileStatus({ type: 'error', text: err.message });
@@ -92,7 +152,7 @@ const Profile = ({ currentUser, onUserUpdated }) => {
         <div>
           <h1 className="portal-page-title">My Profile</h1>
           <p className="portal-page-subtitle">
-            View your account details and update your profile or password.
+            View your account details and update your photo, profile, or password.
           </p>
         </div>
       </div>
@@ -138,6 +198,57 @@ const Profile = ({ currentUser, onUserUpdated }) => {
         <form onSubmit={handleProfileSubmit} noValidate>
           <div className="portal-form-grid">
             <div className="auth-field portal-form-full">
+              <span className="auth-label">Profile Photo</span>
+              <div className="portal-photo-row">
+                <div className="portal-photo-preview">
+                  {profilePhoto ? (
+                    <img
+                      src={profilePhoto}
+                      alt={name || currentUser?.name || 'Profile photo'}
+                      className="portal-photo-preview-img"
+                    />
+                  ) : (
+                    getInitials(name || currentUser?.name)
+                  )}
+                </div>
+
+                <div className="portal-photo-controls">
+                  <div className="portal-photo-buttons">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="portal-photo-input"
+                      hidden
+                      onChange={handlePhotoSelect}
+                    />
+                    <button
+                      type="button"
+                      className="portal-btn-outline"
+                      disabled={isSavingProfile}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {profilePhoto ? 'Change Photo' : 'Upload Photo'}
+                    </button>
+                    {profilePhoto && (
+                      <button
+                        type="button"
+                        className="portal-btn-danger"
+                        disabled={isSavingProfile}
+                        onClick={handleRemovePhoto}
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+                  <p className="portal-photo-hint">
+                    PNG, JPG, or WebP up to 5 MB.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="auth-field portal-form-full">
               <label className="auth-label" htmlFor="profile-name">
                 Full Name
               </label>
@@ -158,7 +269,7 @@ const Profile = ({ currentUser, onUserUpdated }) => {
               className="portal-btn-primary"
               disabled={isSavingProfile}
             >
-              {isSavingProfile ? 'Saving...' : 'Save Name'}
+              {isSavingProfile ? 'Saving...' : 'Save Profile'}
             </button>
           </div>
         </form>

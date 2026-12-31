@@ -5,15 +5,8 @@ import {
   SidebarToggleIcon,
 } from '../../assets/icons/sidebarIcons';
 import ThemeToggle from '../common/ThemeToggle';
+import { getFirstName, getInitials } from '../../utils/avatar';
 import './DashboardLayout.css';
-
-const getInitials = (name = '') =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('') || 'U';
 
 const DashboardLayout = ({
   portalTitle,
@@ -123,11 +116,21 @@ const DashboardLayout = ({
                 title="Open Profile"
               >
                 <span className="portal-profile-meta">
-                  <span className="portal-profile-name">{currentUser.name}</span>
+                  <span className="portal-profile-name">
+                    {getFirstName(currentUser.name)}
+                  </span>
                   <span className="portal-profile-role">{currentUser.role}</span>
                 </span>
                 <span className="portal-profile-avatar" aria-hidden="true">
-                  {getInitials(currentUser.name)}
+                  {currentUser.profilePhoto ? (
+                    <img
+                      src={currentUser.profilePhoto}
+                      alt={currentUser.name}
+                      className="portal-profile-avatar-img"
+                    />
+                  ) : (
+                    getInitials(currentUser.name)
+                  )}
                 </span>
               </button>
             </div>
