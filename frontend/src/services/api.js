@@ -1,4 +1,6 @@
 const LOCAL_ORIGIN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i;
+const DEFAULT_PROD_API_URL =
+  'https://vendor-management-and-purchase-orde.vercel.app/api';
 
 const normalizeApiBase = (url) => {
   const cleaned = url.replace(/\/+$/, '');
@@ -18,7 +20,11 @@ const getApiBaseUrl = () => {
     return normalizeApiBase(configured);
   }
 
-  if (configured) {
+  if (
+    configured &&
+    configured !== '/api' &&
+    !LOCAL_ORIGIN_REGEX.test(configured)
+  ) {
     return normalizeApiBase(configured);
   }
 
@@ -29,7 +35,7 @@ const getApiBaseUrl = () => {
     return 'http://localhost:5000/api';
   }
 
-  return '/api';
+  return DEFAULT_PROD_API_URL;
 };
 
 const API_BASE_URL = getApiBaseUrl();
