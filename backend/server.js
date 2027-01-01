@@ -24,11 +24,46 @@ import reportRoutes from './routes/reportRoutes.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+let initPromise = null;
+
+const ensureInitialized = async () => {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await connectDB();
+      await initUserTable();
+      await initDepartmentTable();
+      await initVendorTable();
+      await initRequestTables();
+      await initAdminTables();
+      await initApprovalTable();
+      await initPurchaseOrderTables();
+      await initDeliveryTable();
+    })().catch((error) => {
+      initPromise = null;
+      throw error;
+    });
+  }
+
+  return initPromise;
+};
+
 app.use(cors());
 app.use(express.json({ limit: '3mb' }));
 
 app.get('/', (req, res) => {
   res.send('Vendor Management Backend is Running!');
+});
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await ensureInitialized();
+    return next();
+  } catch (error) {
+    console.error('Database initialization error:', error);
+    return res
+      .status(500)
+      .json({ message: 'Database connection failed. Please try again.' });
+  }
 });
 
 app.get('/api/health', (req, res) => {
@@ -52,15 +87,7 @@ app.use((req, res) => {
 
 const startServer = async () => {
   try {
-    await connectDB();
-    await initUserTable();
-    await initDepartmentTable();
-    await initVendorTable();
-    await initRequestTables();
-    await initAdminTables();
-    await initApprovalTable();
-    await initPurchaseOrderTables();
-    await initDeliveryTable();
+    await ensureInitialized();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
@@ -71,4 +98,8 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
