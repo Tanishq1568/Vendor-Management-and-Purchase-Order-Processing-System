@@ -1,5 +1,13 @@
 const LOCAL_ORIGIN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i;
 
+const normalizeApiBase = (url) => {
+  const cleaned = url.replace(/\/+$/, '');
+  if (cleaned === '/api' || cleaned.endsWith('/api')) {
+    return cleaned;
+  }
+  return `${cleaned}/api`;
+};
+
 const getApiBaseUrl = () => {
   const configured = import.meta.env.VITE_API_URL?.trim();
 
@@ -7,11 +15,11 @@ const getApiBaseUrl = () => {
     if (!configured || LOCAL_ORIGIN_REGEX.test(configured)) {
       return '/api';
     }
-    return configured.replace(/\/+$/, '');
+    return normalizeApiBase(configured);
   }
 
   if (configured) {
-    return configured.replace(/\/+$/, '');
+    return normalizeApiBase(configured);
   }
 
   if (
@@ -51,9 +59,11 @@ export const apiRequest = async (endpoint, options = {}) => {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    const error = new Error(
-      data.message || 'Something went wrong. Please try again.'
-    );
+    const fallbackMessage =
+      response.status === 405
+        ? 'API endpoint returned 405. Set VITE_API_URL to your deployed backend URL in Vercel and redeploy.'
+        : 'Something went wrong. Please try again.';
+    const error = new Error(data.message || fallbackMessage);
     error.status = response.status;
     throw error;
   }

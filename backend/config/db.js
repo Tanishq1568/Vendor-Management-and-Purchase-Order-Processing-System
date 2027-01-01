@@ -52,12 +52,16 @@ const createStream = () => {
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
-  stream: createStream,
+  max: 5,
+  ...(process.env.VERCEL ? {} : { stream: createStream }),
 });
 
 const query = (text, params = []) => pool.query(text, params);
 
 const connectDB = async () => {
+  if (!process.env.DATABASE_URL) {
+    throw new Error('DATABASE_URL environment variable is missing.');
+  }
   await pool.query('SELECT 1');
   console.log('PostgreSQL (Neon DB) connected');
 };
